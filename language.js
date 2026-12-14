@@ -14,13 +14,15 @@
     // Language links work through the URL when browser storage is unavailable.
   }
 
-  // Only the default Chinese URL detects language. A shared English URL is
-  // explicit, so opening it never redirects the visitor based on preferences.
+  // Detect language only on the home page. An English link stays in English
+  // unless the URL explicitly requests Chinese.
   const preferred = explicit === 'zh-CN' || explicit === 'en'
     ? explicit
     : saved || (/^zh(?:-|$)/i.test(navigator.language) ? 'zh-CN' : 'en');
-  if (pageLanguage === 'zh-CN' && preferred === 'en') {
-    const target = new URL('en/index.html', url);
+  const route = pageLanguage === 'zh-CN' && preferred === 'en' ? 'en/'
+    : pageLanguage === 'en' && explicit === 'zh-CN' ? '../' : null;
+  if (route) {
+    const target = new URL(route, url);
     target.search = url.search;
     target.hash = url.hash;
     location.replace(target.href);
